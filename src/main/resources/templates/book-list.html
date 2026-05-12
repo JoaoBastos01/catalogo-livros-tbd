@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <title>TADS - Catálogo de Livros</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-dark text-light">
+    <nav class="navbar navbar-dark bg-primary mb-4 shadow">
+        <div class="container">
+            <span class="navbar-brand">IFRS Rio Grande - Monitor de Persistência</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card bg-secondary text-white shadow-sm mb-4">
+                    <div class="card-header font-weight-bold">Novo Livro</div>
+                    <div class="card-body">
+                        <form th:action="@{/books/add}" method="post">
+                            <div class="mb-2">
+                                <label class="small">Título</label>
+                                <input type="text" name="title" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="small">Autor</label>
+                                <input type="text" name="author" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="small">Ano</label>
+                                <input type="number" name="publicationYear" class="form-control form-control-sm">
+                            </div>
+                            <div class="mb-3">
+                                <label class="small">Categoria</label>
+                                <input type="text" name="category" class="form-control form-control-sm">
+                            </div>
+                            <button type="submit" class="btn btn-success btn-sm w-100">Salvar no Postgres</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-9">
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <div class="card border-info bg-dark text-info shadow">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <strong>1. JDBC Puro</strong>
+                                <div>
+                                    <span id="time-jdbc" class="badge bg-info text-dark me-2">0 ms</span>
+                                    <button class="btn btn-outline-info btn-sm"
+                                        onclick="loadData('jdbc')">Executar</button>
+                                </div>
+                            </div>
+                            <div class="card-body p-1" style="max-height: 250px; overflow-y: auto;">
+                                <table class="table table-dark table-sm table-hover mb-0" style="font-size: 0.85rem;">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Título</th>
+                                            <th>Autor</th>
+                                            <th>Ano</th>
+                                            <th>Categoria</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-jdbc">
+                                        <tr>
+                                            <td colspan="5" class="text-muted text-center">Clique em executar...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12 mb-3">
+                        <div class="card border-success bg-dark text-success shadow">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <strong>2. JPA / ORM</strong>
+                                <div>
+                                    <span id="time-jpa" class="badge bg-success text-white me-2">0 ms</span>
+                                    <button class="btn btn-outline-success btn-sm"
+                                        onclick="loadData('jpa')">Executar</button>
+                                </div>
+                            </div>
+                            <div class="card-body p-1" style="max-height: 250px; overflow-y: auto;">
+                                <table class="table table-dark table-sm table-hover mb-0" style="font-size: 0.85rem;">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Título</th>
+                                            <th>Autor</th>
+                                            <th>Ano</th>
+                                            <th>Categoria</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-jpa">
+                                        <tr>
+                                            <td colspan="5" class="text-muted text-center">Clique em executar...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12 mb-3">
+                        <div class="card border-warning bg-dark text-warning shadow">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <strong>3. Redis Cache</strong>
+                                <div>
+                                    <span id="time-cache" class="badge bg-warning text-dark me-2">0 ms</span>
+                                    <button class="btn btn-outline-warning btn-sm"
+                                        onclick="loadData('cache')">Executar</button>
+                                </div>
+                            </div>
+                            <div class="card-body p-1" style="max-height: 250px; overflow-y: auto;">
+                                <table class="table table-dark table-sm table-hover mb-0" style="font-size: 0.85rem;">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Título</th>
+                                            <th>Autor</th>
+                                            <th>Ano</th>
+                                            <th>Categoria</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-cache">
+                                        <tr>
+                                            <td colspan="5" class="text-muted text-center">Clique em executar...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function loadData(type) {
+            const tableBody = document.getElementById('table-' + type);
+            const timeBadge = document.getElementById('time-' + type); // Captura a badge de tempo correspondente
+
+            // Feedback visual enquanto carrega (note que o colspan agora é 5)
+            tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-light">A consultar banco de dados...</td></tr>';
+            timeBadge.innerText = '...';
+
+            const start = performance.now(); // Inicia o cronômetro no Front-end
+
+            fetch('/books/api/' + type)
+                .then(response => {
+                    if (!response.ok) throw new Error('Erro na requisição');
+                    return response.json();
+                })
+                .then(data => {
+                    const end = performance.now(); // Para o cronômetro
+                    const tempoDecorrido = Math.round(end - start); // Arredonda o valor para ficar bonito
+
+                    // Atualiza a badge na interface com o tempo exato!
+                    timeBadge.innerText = tempoDecorrido + ' ms';
+
+                    tableBody.innerHTML = "";
+                    if (data.length === 0) {
+                        tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Nenhum livro cadastrado.</td></tr>';
+                        return;
+                    }
+
+                    // Popula a tabela com todos os dados da sua Entidade Java
+                    data.forEach(book => {
+                        tableBody.innerHTML += `
+                    <tr>
+                        <td>${book.id}</td>
+                        <td>${book.title}</td>
+                        <td>${book.author}</td>
+                        <td class="text-center">${book.publicationYear || '-'}</td>
+                        <td><span class="badge bg-secondary">${book.category || 'N/A'}</span></td>
+                    </tr>
+                `;
+                    });
+                })
+                .catch(error => {
+                    console.error('Erro:', error);
+                    tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Erro crítico de conexão.</td></tr>';
+                    timeBadge.innerText = 'Erro';
+                });
+        }
+    </script>
+</body>
+
+</html>
